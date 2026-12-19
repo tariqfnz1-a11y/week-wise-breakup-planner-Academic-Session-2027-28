@@ -217,7 +217,9 @@
         <div class="wide"><label for="pBook">E-Book</label><select id="pBook"></select>
           <div class="pactions"><a class="btn btn-primary" id="pOpen" target="_blank" rel="noopener">📖 Read book ↗</a><a class="btn" id="pDl" target="_blank" rel="noopener">⬇ Download</a></div></div>
 
-        <div class="wide"><label class="plabel">Load the book’s table of contents by</label>
+        <div class="wide" id="pOtherBox" style="display:none"><label for="pOther">Subject name</label><input type="text" id="pOther" placeholder="e.g. Library, Drawing, Moral Education" maxlength="40" /></div>
+
+        <div class="wide"><label class="plabel">Load the table of contents by</label>
           <div class="seg"><label><input type="radio" name="pMode" value="camera" checked /> 📷 Camera</label><label><input type="radio" name="pMode" value="upload" /> 📄 Upload PDF / photo</label><label><input type="radio" name="pMode" value="manual" /> ✍️ Manual</label></div></div>
 
         <div class="wide pdfbox" data-m="camera">
@@ -555,6 +557,11 @@ function parseContents(lines){
 const bk=RAW.split("\n").map((l,i)=>{const [c,subject,g,m,ed,src]=l.split("|");return{i,cls:+c,subject,g,m,ed,y:+((ed.match(/\d{4}/)||[0])[0]),src,url:src.startsWith("http")}});
 const best={};bk.forEach(b=>{const k=b.cls+b.subject+b.m;best[k]=Math.max(best[k]||0,b.y)});
 bk.forEach(b=>b.latest=b.y===best[b.cls+b.subject+b.m]);
+/* extra subjects (no e-book on the PECTAA list) — contents come from camera / upload / manual */
+["Art","General Science","Sports","Kitchen Gardening","House Keeping","IT","Block Printing","Others"].forEach(n=>[6,7,8,9,10].forEach(c=>{
+  if(bk.some(b=>b.cls===c&&b.subject===n))return;
+  bk.push({i:bk.length,cls:c,subject:n,g:"X",m:"-",ed:"-",y:0,src:"x-"+c+"-"+n.toLowerCase().replace(/\W+/g,"-"),url:false,nobook:true,latest:true});
+}));
 const $=id=>document.getElementById(id);
 const openUrl=b=>b.url?b.src:"https://drive.google.com/file/d/"+b.src+"/view";
 const dlUrl=b=>b.url?b.src:"https://drive.google.com/uc?export=download&id="+b.src;
@@ -572,10 +579,10 @@ document.querySelector(".tabs").addEventListener("click",e=>{
 const cls=$("pCls"),sub=$("pSub"),book=$("pBook");
 cls.innerHTML=[6,7,8,9,10].map(c=>`<option value="${c}">Class ${c}</option>`).join("");
 cls.value=store.get("pl-cls")||"9";
-const bookLabel=b=>[b.m!=="-"?b.m:"",b.ed!=="-"?b.ed:"Edition n/a",b.latest?"★ Latest":""].filter(Boolean).join(" · ");
+const bookLabel=b=>b.nobook?"No e-book — load contents or plan automatically":[b.m!=="-"?b.m:"",b.ed!=="-"?b.ed:"Edition n/a",b.latest?"★ Latest":""].filter(Boolean).join(" · ");
 function fillSubjects(){
   const list=bk.filter(b=>b.cls==cls.value);
-  const subs=[...new Set(list.filter(b=>b.g==="S").map(b=>b.subject))].concat([...new Set(list.filter(b=>b.g==="C").map(b=>b.subject))]);
+  const subs=[...new Set(list.filter(b=>b.g==="S").map(b=>b.subject))].concat([...new Set(list.filter(b=>b.g==="C").map(b=>b.subject))],[...new Set(list.filter(b=>b.g==="X").map(b=>b.subject))]);
   sub.innerHTML=subs.map(s=>`<option>${s}</option>`).join("");fillBooks();
 }
 function fillBooks(){
@@ -585,6 +592,8 @@ function fillBooks(){
 function loadBook(){
   const b=bk[+book.value];if(!b)return;
   $("pOpen").href=openUrl(b);$("pDl").href=dlUrl(b);
+  $("pOpen").style.display=$("pDl").style.display=b.nobook?"none":"";
+  $("pOtherBox").style.display=b.subject==="Others"?"":"none";$("pOther").value=store.get("pl-other-"+b.src)||"";
   $("pFile").value="";$("pCam").value="";st("");syncReview();render();
 }
 cls.addEventListener("change",()=>{store.set("pl-cls",cls.value);fillSubjects()});
@@ -726,7 +735,8 @@ function render(){
     out.push({...r,periods:Math.round(r.days*ppw/5),units:f(units),range:units>0?(auto?(start/10).toFixed(1)+"–"+(end/10).toFixed(1)+"%":(pg0+start)+"–"+(pg0+end-1)):"—",names:names||"—",pct:W?Math.round(end/W*100):0});
   });
   lastRows=out;
-  lastHead=`Class ${b.cls} · ${b.subject}${b.m!=="-"?" ("+b.m+")":""}${b.ed!=="-"?" · "+b.ed:""}`;
+  const nm=b.subject==="Others"&&$("pOther").value.trim()?$("pOther").value.trim():b.subject;
+  lastHead=`Class ${b.cls} · ${nm}${b.m!=="-"?" ("+b.m+")":""}${b.ed!=="-"?" · "+b.ed:""}`;
   $("pHead").textContent=lastHead;
   const periods=out.reduce((x,r)=>x+(r.periods||0),0);
   $("pStats").innerHTML=[["Teaching days",allDays],["Periods in session",periods],["Total workload",auto?"100% of book":W+" pages"],["By Half Yearly",auto?Math.round(tWork[0]/10)+"% of book":Math.round(tWork[0])+" of "+W],["Per teaching week","≈ "+(auto?(100/(allDays/5)).toFixed(1)+"%":(W/(allDays/5)).toFixed(1))],["Per period","≈ "+(auto?(periods?100/periods:0).toFixed(2)+"%":(periods?W/periods:0).toFixed(2))]]
@@ -741,6 +751,7 @@ function render(){
 }
 
 /* ---- events ---- */
+$("pOther").addEventListener("input",()=>{store.set("pl-other-"+bk[+book.value].src,$("pOther").value);render()});
 ["pTotal","pPeriods","pShare","pRev"].forEach(id=>$(id).addEventListener("input",render));
 $("pReview").addEventListener("input",saveReview);$("pEnd").addEventListener("input",saveReview);
 document.querySelectorAll("input[name=pMode]").forEach(r=>r.addEventListener("change",applyMode));
