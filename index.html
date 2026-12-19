@@ -141,11 +141,16 @@
     .status{font-size:.84rem;margin-top:8px;font-weight:600;color:var(--accent)}
     .pgrid label.btn{font-size:.95rem;text-transform:none;letter-spacing:0;color:#fff;padding:12px 18px;margin:0;cursor:pointer}
     .pgrid label.btn.alt{background:var(--card);color:var(--text)}
+    .subtabs{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
+    .stab{font:inherit;cursor:pointer;padding:8px 18px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:700;font-size:.88rem}
+    .stab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .pgrid input.vh{position:absolute;width:1px!important;height:1px;opacity:0;overflow:hidden;padding:0;margin:0;border:0}
+    .warn{color:#b45309!important}
     @media (max-width:600px) { .container { padding:16px; } }
     @media print {
       body { background:#fff; padding:0; }
       .container { box-shadow:none; border:none; padding:0; max-width:100%; }
-      .toolbar, .modal-backdrop, .bar-wrap, .tabs, .pcontrols, .note { display:none !important; }
+      .toolbar, .modal-backdrop, .bar-wrap, .tabs, .pcontrols, .note, .subtabs, .noprint { display:none !important; }
       table { min-width:100%; font-size:.75rem; }
       * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
       tbody tr { break-inside:avoid; }
@@ -210,7 +215,10 @@
   </div>
   <div id="tab-planner" hidden>
     <div class="ptitle">Plan a subject evenly across the teaching weeks</div>
+    <div class="subtabs"><button class="stab on" data-v="setup">⚙️ 1 · Setup</button><button class="stab" data-v="plan">📊 2 · Generated plan</button></div>
+    <div id="pSetupView">
     <div class="pcontrols">
+      <div class="status warn" id="pEnvNote"></div>
       <div class="pgrid">
         <div><label for="pCls">Class</label><select id="pCls"></select></div>
         <div><label for="pSub">Subject</label><select id="pSub"></select></div>
@@ -223,7 +231,7 @@
           <div class="seg"><label><input type="radio" name="pMode" value="camera" checked /> 📷 Camera</label><label><input type="radio" name="pMode" value="upload" /> 📄 Upload PDF / photo</label><label><input type="radio" name="pMode" value="manual" /> ✍️ Manual</label></div></div>
 
         <div class="wide pdfbox" data-m="camera">
-          <div class="pdfrow"><label class="btn btn-primary" for="pCam">📷 Tap to photograph the contents page</label><input type="file" id="pCam" accept="image/*" capture="environment" hidden /></div>
+          <div class="pdfrow"><label class="btn btn-primary" for="pCam">📷 Tap to photograph the contents page</label><input type="file" id="pCam" class="vh" accept="image/*" capture="environment" /></div>
           <div class="hint">Lay the book flat in good light and keep the whole table in the frame. The photo is read on your device, not uploaded. Works best with the contents page of the printed book.</div>
         </div>
         <div class="wide pdfbox" data-m="upload">
@@ -239,14 +247,18 @@
           <label for="pReview" style="margin-top:8px">Table of contents (check and correct — the plan updates as you type)</label>
           <textarea id="pReview" placeholder="Ch 1 Physical Quantities | 5&#10;Ch 2 Kinematics | 28&#10;Ch 3 Dynamics | 52"></textarea>
           <label for="pEnd" style="margin-top:8px">Page where the last chapter ends + 1 (Bibliography / Index page)</label>
-          <input type="number" id="pEnd" min="1" style="max-width:160px" /></div>
+          <input type="number" id="pEnd" min="1" style="max-width:160px" />
+          <div class="pactions"><button class="btn btn-primary" id="pSave" type="button">💾 Save contents</button><button class="btn" id="pBuiltin" type="button" style="display:none">↩ Use built-in contents</button><span class="status" id="pSaved"></span></div></div>
 
         <div><label for="pPeriods">Periods per week</label><input type="number" id="pPeriods" min="1" max="12" value="5" /><div class="hint">Used to show periods per row.</div></div>
         <div><label for="pShare">Term 1 share of book (%)</label><input type="number" id="pShare" min="1" max="99" placeholder="Auto (by teaching days)" /><div class="hint">Leave blank to split by days.</div></div>
         <div><label class="plabel">Options</label><label style="text-transform:none;font-size:.88rem;font-weight:600;margin-top:10px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="pRev" style="width:auto;margin:0" /> Teach during revision weeks</label></div>
       </div>
-      <div class="pactions"><button class="btn" id="pReset" title="Clear the table of contents and settings for this book">↺ Reset</button><button class="btn btn-primary" id="pPrint">🖨️ Print plan</button><button class="btn" id="pCsv">⬇ Download CSV</button></div>
+      <div class="pactions"><button class="btn btn-primary" id="pGen" type="button">⚡ Generate plan</button><button class="btn" id="pReset" type="button" title="Clear the contents and all settings for this book">↺ Reset</button></div>
     </div>
+    </div>
+    <div id="pPlanView" hidden>
+    <div class="pactions noprint" style="margin:0 0 10px"><button class="btn" id="pBack" type="button">← Edit setup</button><button class="btn btn-primary" id="pPrint" type="button">🖨️ Print plan</button><button class="btn" id="pCsv" type="button">⬇ Download CSV</button></div>
     <div class="ptitle" id="pHead"></div>
     <div class="hint" id="pAutoNote" style="margin:-4px 0 10px"></div>
     <div class="stats-strip" id="pStats"></div>
@@ -254,6 +266,7 @@
       <th>Weeks</th><th>Dates</th><th>Days</th><th>Periods</th><th>Workload</th><th>Pages / range</th><th>Chapters / topics</th><th>Done</th>
     </tr></thead><tbody id="pBody"></tbody></table></div>
     <p class="note">Workload is spread in proportion to teaching days, so a short week (holiday) gets a lighter share. Revision and exam weeks carry no new content unless you tick the option.</p>
+    </div>
   </div>
 </main>
 
@@ -594,19 +607,29 @@ function loadBook(){
   $("pOpen").href=openUrl(b);$("pDl").href=dlUrl(b);
   $("pOpen").style.display=$("pDl").style.display=b.nobook?"none":"";
   $("pOtherBox").style.display=b.subject==="Others"?"":"none";$("pOther").value=store.get("pl-other-"+b.src)||"";
-  $("pFile").value="";$("pCam").value="";st("");syncReview();render();
+  $("pFile").value="";$("pCam").value="";st("");$("pSaved").textContent="";$("pBuiltin").style.display=BOOK_CH[b.src]?"":"none";syncReview();render();
 }
 cls.addEventListener("change",()=>{store.set("pl-cls",cls.value);fillSubjects()});
 sub.addEventListener("change",fillBooks);book.addEventListener("change",loadBook);
 
 /* ---- loading libraries ---- */
-const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const t=document.createElement("script");t.src=src;t.onload=res;t.onerror=()=>rej(new Error("could not load "+src+" — check your internet connection"));document.head.appendChild(t)});
-const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/",TESS="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.0/tesseract.min.js";
+const loadScript=src=>new Promise((res,rej)=>{const t=document.createElement("script");t.src=src;t.onload=res;t.onerror=()=>{t.remove();rej(new Error("blocked or offline: "+src))};document.head.appendChild(t)});
+async function loadAny(urls,isReady){
+  if(isReady())return;
+  for(const u of urls){try{await loadScript(u);if(isReady())return}catch{}}
+  throw new Error("could not load the reader library (no internet, or the page is inside a preview that blocks outside scripts)");
+}
+const PDF_V="3.11.174",PDF_BASES=["https://cdn.jsdelivr.net/npm/pdfjs-dist@"+PDF_V+"/build/","https://unpkg.com/pdfjs-dist@"+PDF_V+"/build/","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/"+PDF_V+"/"];
+const TESS_SRC=["https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js","https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js"];
 async function getPdfJs(){
-  if(!window.pdfjsLib){await loadScript(PDFJS+"pdf.min.js");
-    try{const t=await (await fetch(PDFJS+"pdf.worker.min.js")).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:"text/javascript"}))}
-    catch{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js"}}
-  return window.pdfjsLib;
+  await loadAny(PDF_BASES.map(b=>b+"pdf.min.js"),()=>!!window.pdfjsLib);
+  const lib=window.pdfjsLib;
+  if(!lib.GlobalWorkerOptions.workerSrc){
+    for(const b of PDF_BASES){try{const r=await fetch(b+"pdf.worker.min.js");if(!r.ok)continue;
+      lib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([await r.text()],{type:"text/javascript"}));break}catch{}}
+    if(!lib.GlobalWorkerOptions.workerSrc)lib.GlobalWorkerOptions.workerSrc=PDF_BASES[0]+"pdf.worker.min.js";
+  }
+  return lib;
 }
 
 /* ---- OCR (camera photo, JPEG/PNG, scanned PDF pages) ---- */
@@ -624,7 +647,7 @@ function prep(src,w,h){
 }
 async function ocrCanvas(cv){
   st("Loading text reader (first time needs a moment)…");
-  await loadScript(TESS);
+  await loadAny(TESS_SRC,()=>!!window.Tesseract);
   const worker=await Tesseract.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text")st("Reading text… "+Math.round(m.progress*100)+"%")}});
   try{
     await worker.setParameters({tessedit_pageseg_mode:"6"});
@@ -687,10 +710,11 @@ function saveReview(){
   const b=bk[+book.value];
   const ch=$("pReview").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*[|;\t]\s*(\d+)\s*$/);return m?[m[1].trim(),+m[2]]:null}).filter(Boolean);
   const end=+$("pEnd").value;
-  if(ch.length&&end>ch[ch.length-1][1]){scans[b.src]={first:ch[0][1],ch,end};store.set("pl-scan-"+b.src,JSON.stringify(scans[b.src]))}
-  else if(!$("pReview").value.trim()){scans[b.src]=false;store.set("pl-scan-"+b.src,"none")}
-  render();
+  if(ch.length&&end>ch[ch.length-1][1])scans[b.src]={first:ch[0][1],ch,end};
+  else if(!$("pReview").value.trim())scans[b.src]=false;
+  markDirty();render();
 }
+const markDirty=()=>{$("pSaved").textContent="Unsaved — tap 💾 Save contents to keep this."};
 async function handleFile(f){
   if(!f){st("Choose a PDF or photo first.");return}
   const b=bk[+book.value];
@@ -698,10 +722,9 @@ async function handleFile(f){
     const pdf=/pdf/i.test(f.type)||/\.pdf$/i.test(f.name);
     const r=pdf?await scanPdf(f,+$("pPage").value||0):await ocrImage(f);
     if(!r){st(pdf?"Couldn’t find a contents table. Enter the PDF page number of the contents and scan again, or type it in Manual.":"Couldn’t read a contents table from this photo. Retake it flat and well lit with the whole table in view, or type it in Manual.");return}
-    scans[b.src]={first:r.first,ch:r.ch,end:r.end};store.set("pl-scan-"+b.src,JSON.stringify(scans[b.src]));
-    syncReview();render();
-    st(`✔ Found ${r.ch.length} chapters${pdf?" on PDF page "+r.page:""}. `+(pdf?"":"Photos can misread words — please check the names and page numbers below. ")+(r.endGuess?"The end page was estimated — please check it.":""));
-  }catch(e){st("Scan failed: "+e.message)}
+    scans[b.src]={first:r.first,ch:r.ch,end:r.end};markDirty();syncReview();render();
+    st(`✔ Found ${r.ch.length} chapters${pdf?" on PDF page "+r.page:""}. `+(pdf?"":"Photos can misread words — please check the names and page numbers below. ")+(r.endGuess?"The end page was estimated — please check it. ":"")+"Then tap 💾 Save contents and ⚡ Generate plan.");
+  }catch(e){st("Scan failed: "+e.message+". If this page is open inside a preview window, open the file directly in Chrome/Edge or from GitHub Pages; otherwise use Manual.")}
   finally{$("pCam").value=""}
 }
 
@@ -759,9 +782,26 @@ $("pCam").addEventListener("change",e=>handleFile(e.target.files[0]));
 $("pFile").addEventListener("change",e=>handleFile(e.target.files[0]));
 $("pScan").addEventListener("click",()=>handleFile($("pFile").files[0]));
 $("pReset").addEventListener("click",()=>{
-  ["pTotal","pShare","pPage","pFile","pCam"].forEach(id=>$(id).value="");$("pRev").checked=false;$("pPeriods").value=5;
-  const bb=bk[+book.value];delete scans[bb.src];store.set("pl-scan-"+bb.src,"");st("");syncReview();render();
+  ["pTotal","pShare","pPage","pFile","pCam","pReview","pEnd"].forEach(id=>$(id).value="");
+  $("pRev").checked=false;$("pPeriods").value=5;$("pOther").value="";
+  const bb=bk[+book.value];scans[bb.src]=false;store.set("pl-scan-"+bb.src,"none");store.set("pl-other-"+bb.src,"");
+  $("pSaved").textContent="";st("↺ Reset done — contents and settings cleared for this book.");render();
 });
+$("pBuiltin").addEventListener("click",()=>{const bb=bk[+book.value];delete scans[bb.src];store.set("pl-scan-"+bb.src,"");syncReview();render();$("pSaved").textContent="Built-in contents restored.";});
+$("pSave").addEventListener("click",()=>{
+  const bb=bk[+book.value],d=scans[bb.src];
+  if(d)store.set("pl-scan-"+bb.src,JSON.stringify(d));else if(d===false)store.set("pl-scan-"+bb.src,"none");
+  $("pSaved").textContent=d||d===false?"✔ Saved for this book at "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+". Now tap ⚡ Generate plan.":"Nothing new to save — add contents first (camera, upload or manual).";
+});
+function showView(v){
+  $("pSetupView").hidden=v!=="setup";$("pPlanView").hidden=v!=="plan";
+  document.querySelectorAll(".stab").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
+  if(v==="plan"&&$("tab-planner").scrollIntoView)$("tab-planner").scrollIntoView({block:"start"});
+}
+document.querySelector(".subtabs").addEventListener("click",e=>{const t=e.target.closest(".stab");if(t)showView(t.dataset.v)});
+$("pGen").addEventListener("click",()=>{render();showView("plan")});
+$("pBack").addEventListener("click",()=>showView("setup"));
+if(window.self!==window.top)$("pEnvNote").textContent="⚠ This page is running inside a frame/preview. Camera, file picking and the reader may be blocked — open the file directly in Chrome/Edge, or from GitHub Pages.";
 $("pPrint").addEventListener("click",()=>window.print());
 $("pCsv").addEventListener("click",()=>{
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
