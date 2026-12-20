@@ -1,1 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Science Group E-Books · Class 6–10 (PECTAA)</title>
+<meta name="description" content="Browse and read the latest Punjab curriculum e-books for Classes 6 to 10, science group, sourced from PECTAA." />
+<meta name="theme-color" content="#0f766e" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E📚%3C/text%3E%3C/svg%3E" />
+<style>
+:root{color-scheme:light;--bg:#f4f6f9;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#cbd5e1;--accent:#0f766e;--accent-h:#115e59;--soft:#e6f4f1;--shadow:0 6px 18px -6px rgba(15,23,42,.15)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--border:#334155;--accent:#14b8a6;--accent-h:#0d9488;--soft:#143a3a;--shadow:0 6px 18px -6px rgba(0,0,0,.5)}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;padding:20px 14px 50px}
+.wrap{max-width:1100px;margin:0 auto}
+header{text-align:center;margin-bottom:18px}
+h1{font-size:clamp(1.3rem,3vw,1.8rem)}
+header p{color:var(--muted);font-size:.92rem;margin-top:4px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+.lbl{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;min-width:62px}
+button{font:inherit;cursor:pointer}
+.chip{padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:.85rem;font-weight:600}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+input[type=search]{flex:1 1 220px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:.9rem}
+label.sw{display:flex;gap:6px;align-items:center;font-size:.85rem;font-weight:600;cursor:pointer}
+.count{color:var(--muted);font-size:.85rem;margin:2px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.book{text-align:left;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;color:var(--text);display:flex;flex-direction:column;gap:6px;transition:.15s;box-shadow:var(--shadow)}
+.book:hover{transform:translateY(-2px);border-color:var(--accent)}
+.ico{font-size:2rem}
+.book h3{font-size:1rem}
+.meta{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--accent)}
+.tag.new{background:var(--accent);color:#fff}
+.tag.old{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.read{margin-top:auto;font-size:.8rem;font-weight:700;color:var(--accent)}
+.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+.viewer{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column}
+.viewer.open{display:flex}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--border)}
+.vbar h2{font-size:1rem;flex:1 1 200px;min-width:0}
+.vbar h2 small{display:block;color:var(--muted);font-weight:500;font-size:.75rem}
+.btn{padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:.82rem;font-weight:600;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--accent)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.vbody{flex:1;position:relative}
+.vbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.vhint{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:7px 12px;background:var(--soft);color:var(--text);font-size:.8rem;border-bottom:1px solid var(--border)}
+footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:24px}
+footer a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📚 Science Group E-Books · Class 6–10</h1>
+    <p>Latest Punjab curriculum books from PECTAA — tap a book to read it here.</p>
+  </header>
 
+  <section class="panel" aria-label="Filters">
+    <div class="row"><span class="lbl">Class</span><div class="row" id="classes"></div></div>
+    <div class="row"><span class="lbl">Subjects</span><div class="row" id="groups"></div></div>
+    <div class="row" id="mediumRow"><span class="lbl">Medium</span><div class="row" id="mediums"></div></div>
+    <div class="row">
+      <input type="search" id="q" placeholder="Search subject (e.g. Physics, Math)…" aria-label="Search books" />
+      <label class="sw"><input type="checkbox" id="latest" checked /> Latest editions only</label>
+      <label class="sw"><input type="checkbox" id="newtab" /> Open books in a new tab</label>
+    </div>
+  </section>
+
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+  <footer>Books are hosted by PECTAA / PCTB. Source: <a href="https://pectaa.edu.pk/books-and-publications/" target="_blank" rel="noopener">pectaa.edu.pk/books-and-publications</a>. This is an unofficial reader.</footer>
+</div>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vtitle">
+  <div class="vbar">
+    <button class="btn" id="vclose">← Back</button>
+    <h2 id="vtitle"></h2>
+    <button class="btn" id="vprev" title="Previous book">‹ Prev</button>
+    <button class="btn" id="vnext" title="Next book">Next ›</button>
+    <a class="btn" id="vopen" target="_blank" rel="noopener">Open ↗</a>
+    <a class="btn p" id="vdl" target="_blank" rel="noopener">⬇ Download</a>
+  </div>
+  <div class="vhint">Seeing “content is blocked” or a blank page? Your browser or host is blocking embedded viewers. <a class="btn p" id="vopen2" target="_blank" rel="noopener">Open book in new tab ↗</a></div>
+  <div class="vbody">
+    <iframe id="frame" title="Book viewer" allow="fullscreen"></iframe>
+  </div>
+</div>
+
+<script>
+/* class|subject|group (S=science, C=compulsory)|medium|edition|Drive file ID or full URL */
+const RAW = `
+6|General Science|S|-|SNC 2023-24|1DBdylHYJf82704FwDsr3MpQNEy1h5U-k
+6|Mathematics|S|-|SNC 2023-24|1mrKk0eG9rXxnQn2NJ2Sh_nH1U5wj2W1i
+6|Computer Science|S|-|SNC 2023-24|1iZWa6KY50JzkMd5I8xiiEy-64v0c7QiZ
+6|English|C|-|SNC 2023-24|1J2WmRQ8acfiz3ZMCoWGisyE9qwnfclKY
+6|Urdu|C|-|SNC 2023-24|1fjKTF0VJ9rGwEwrb1iYMZkuYxu4RmsdA
+6|Islamiat|C|-|2022|1sce17Q3P-dyNorHZpSdOTfST5-OMPHce
+6|Tarjuma-tul-Quran|C|-|-|1U-E0-_l_ERWaoomo0KRM3xXRbMNIKheE
+6|History & Geography|C|EM|Geography|1OyJ19YeWpIFt6zjhTrLopJdtZVp2Wd0C
+6|History & Geography|C|EM|History|1VhVINAr69UPAtnh3h7Ddt_KoHAidCY_4
+6|Elective: Arabic|E|-|-|1eyir16wfi0C3UegVBo-bAB4C45fqvWdC
+6|Elective: Art, Model Drawing & Fine Arts|E|-|-|1UNoKKjJj3XxDIzypldyBrcIndgE9AfaS
+6|Elective: Agriculture|E|-|Zari Taleem|1cPKPU_FjEaG2y3Tslsus5WqX48jcZqfd
+6|Elective: Regional Languages|E|-|Punjabi|1OYkUT_VF_8j2UJ1_yljPa4jvLDOsO-W7
+6|Elective: Persian|E|-|Farsi|1XnbK7uOq7rn5IEZOxxqrOzGvVuCxUDX8
+7|General Science|S|EM|SNC 2023-24|14r9bFkXbR_lBGma5m2Bh20Mm7vhWmMpW
+7|Mathematics|S|-|SNC 2023-24|1aIKToDIBjBgS_8A2Thmbm46srz4r338i
+7|Computer Science|S|-|SNC 2023-24|1LgxaMdjj-BiC-MEkQfSXBVXD7x4c9dy9
+7|English|C|-|SNC 2023-24|1EyfyU6OAE61w2RqAQQSRx_hbvVaIm9ew
+7|Urdu|C|-|SNC 2023-24|1uqgeKN-J11LdgkNeCiJunDcXMTRirt8a
+7|Islamiat|C|-|SNC 2023-24|1g5mgMgPAcCUB-70JoGNbKk-Vu4cYjteC
+7|Tarjuma-tul-Quran|C|-|-|123L_ClDHd6uH9Sw-83rkAIoGhuEQNomZ
+7|History & Geography|C|EM|Geography|1jcC0QyYAg_j0s_95ukvs-w9-eyLV9qQZ
+7|History & Geography|C|EM|History|17ByBOJMShn8Mps2dOSMy5t2u7oTseZ59
+7|Elective: Arabic|E|-|-|1pzN6br_CJHQ7niuDa3uSYYIr99Yt85T1
+7|Elective: Art, Model Drawing & Fine Arts|E|-|-|1Oar7_KC6r5UHwMkYV-e5GR6yZRVbhr0k
+7|Elective: Persian|E|-|Farsi|1uFeKHyzJd4Eb8dcyYFSeQVm7lF5R_QoE
+7|Elective: Regional Languages|E|-|Punjabi|1o1KKNfM4RluZYf-pKgE7f7tuJjtCBxdc
+7|Elective: Agriculture|E|-|Zari Taleem|1qir-o2wxq9gpWnOC1oBR4_iRlhbQJCea
+7|Elective: Home Economics|E|EM|-|1hxrGjfRrVRWarrjpMkjVoqaXd4yAj7ji
+8|General Science|S|-|SNC 2023-24|14fpAa9TGsayEuMYuwY9gaRU9c_PKky_s
+8|Mathematics|S|-|SNC 2023-24|1nu_CRaFBMu2C5mgJd7Y-ekzOVITP-9rq
+8|Computer Science|S|-|SNC 2023-24|1HcurSgdPnqAIuyVzzoKCDk_rGV-t5LsM
+8|English|C|-|SNC 2023-24|1VjslGe1d421x--q0gxAn2l4tYx3zAKF3
+8|Urdu|C|-|SNC 2023-24|1b_tMiA-YJ3ujhvrQQVJ43MGR3MlQykZh
+8|Islamiat|C|-|SNC 2023-24|1wSqIrXtfu0qjaMKlRdMnQ3eOKG3kF-jC
+8|Tarjuma-tul-Quran|C|-|-|1Gs2TIBIS5TumiHy1WlCm6yDYFyQnGSeH
+8|History & Geography|C|EM|Geography|1aMxVwR0tg25ZzUKF17yGYJ6WIqLlh2X1
+8|History & Geography|C|EM|History|1hRe3ZTRWQrMEcnWWPJtopp-u5intUob2
+8|Elective: Arabic|E|-|-|1FIATDLIZyaKZkJOrhlJyaoYavRfLNpnc
+8|Elective: Art, Model Drawing & Fine Arts|E|-|-|1P7A3MzWR4r6SKPrQMGaDzXtkgI3Th_di
+8|Elective: Persian|E|-|Farsi|1iOVilJOB29LSynrEGb8EIwdtte_AVEZj
+8|Elective: Regional Languages|E|-|Punjabi|1gQqk-gR9TUj_cfkcAFIrQFLtoCfRwyET
+8|Elective: Agriculture|E|-|Zari Taleem|1DZM5FjdhBaVlU1FeGFPBAiofP6w6Rt3I
+8|Elective: Home Economics|E|EM|-|15M-UTWB2ZI8qZEwYUxIpDmXM8R_H_gcO
+9|Tarjuma-tul-Quran|C|-|-|157EhLaNBr6h1XNrF6k2mflsdui9RfYaU
+9|Islamiat|C|-|SNC 2023-24|18XgCH9EanxBp5i2WHI562OPjyIVGdLce
+9|Islamiat|C|-|2025-26|1kiaCqhXsXuuZ7HAAuXYfjl4_WaBf-ARS
+9|Urdu|C|-|-|1anDiX4MZVNmMOzwrwLS7AV0qm5gxO5RF
+9|Urdu|C|-|2025-26|1JPgnI_hL6D0EMPG36IdjcqB2OFBHLp52
+9|English|C|-|2023-24|1FINjBKx-C1rlY1EiWGXIsiPVitYMx-5v
+9|English|C|-|2025-26|1mWBO-wzXqv0Oq9oazcjM-Y16EqmPqBtj
+9|Mathematics|S|EM|Sc 2020|https://pctb.punjab.gov.pk/system/files/2019-G09-Mathematics-EM_0.pdf
+9|Mathematics|S|EM|Current listing@2026|1qJF9YsdVpOKk-HzRUwftZZzINLmVkJv3
+9|Physics|S|EM|Current listing@2026|1Afzgg1sukw1-qBOj61VnMGs6-b1x82ae
+9|Physics|S|EM|PNB 2023-24|1z4U1eg79ArFl2PbHB0TpErB4YGSICPbp
+9|Chemistry|S|EM|2025-26|1OY1Unpm8VkLCGQfbLFrE8wLn3fzXmZpc
+9|Chemistry|S|EM|2020|1ZANofRdLeLPqNXHuOHt8oilsgjs84yeT
+9|Chemistry|S|EM|PNB 2023-24|1skSDdfQi8kXyHgApFR9Rgq-SD6VCA7ST
+9|Biology|S|EM|-|1-8dIJw92YsW4BA5EmPinhHMCHRl5WuyX
+9|Biology|S|EM|2025-26|1rH5qC3FM12nPcH1zIVbm25tMKWxMv-3P
+9|Biology|S|EM|PNB 2023-24|1P8nFxlRfGXJ3Oz982r05egasRq9PWmXj
+9|Computer Science|S|EM|2025-26|1K9AWmNIjYFUNWE_F8JkELmlEkZO9Ms85
+9|Computer Science|S|EM|2026-27|1C8pGmjCU0swY_N4fhpeVcx_-0oRrEss3
+9|Computer Science|S|EM|PNB 2023-24|1FZcFzuUgfH90nwgZthdxekAmY9cDCWp_
+9|General Science|X|EM|9-10|1JpqDG39mhcFxq0cx1pRfx3_lLR6xwsLs
+9|Art, Model Drawing & Fine Arts|X|EM|2024-25|10ysNFUXz8Xucox9uQY8nj6uFb2XtyWzB
+10|Tarjuma-tul-Quran|C|-|-|1DMkY84-p4zsQbjKzyGcsTxIXsMGDxOeM
+10|English|C|-|2026-27|1DIhnZpXMa_5-GiS4KLq9B0ITTAOnPlr4
+10|Urdu|C|-|2026-27|1rvX2aIfWwwH_N7V4jsGwMmkpwteDlUmB
+10|Pakistan Studies|C|EM|Current listing@2026|1-4tyA97RPFni6fju0-vTA_w1thjBjtVs
+10|Mathematics|S|EM|Current listing@2026|1MKYcHg2WdNDIjqeD2JFKpcs_79oZ_3fq
+10|Physics|S|EM|2026-27|1hKqLk92UoWm_jOuDnr4hGYhXlmymUMxd
+10|Physics|S|EM|PNB 2023-24|1a-PO8F8qtOHhF8HLeWOCpPM9FFG1M9yZ
+10|Chemistry|S|UM|2026-27|1O30gCpTFypPnG8BR8fsFmYrxEWXOzS17
+10|Chemistry|S|EM|PNB 2023-24|1Y5DC_JWiBwAheN3xtTkpIdpC90BldS-4
+10|Biology|S|EM|2026-27|1-8TsnRfFOQ3JxAT9QXsBGH4Xf5fquZEo
+10|Biology|S|EM|PNB 2023-24|1MSsmh0Xk9wMTnDA8jLmBrPqjFyFSvkyj
+10|Computer Science|S|-|2026-27|1bfJ7yeruNQ-dKlYeMtCNua2t4k3QbxBU
+10|Computer Science|S|EM|PNB 2023-24|1-tzDf85nCABrHeekXGjn_qct91lXBYh3
+10|General Science|X|EM|9-10|1JpqDG39mhcFxq0cx1pRfx3_lLR6xwsLs
+10|Art, Model Drawing & Fine Arts|X|EM|2023-24|1Ll9B5qkF-NgIvlgFfEAx43kvWO6rB6Pu
+`;
+const ICONS={'Physics':'⚛️','Chemistry':'🧪','Biology':'🧬','Mathematics':'➗','Computer Science':'💻','General Science':'🔬','English':'📘','Urdu':'📖','Islamiat':'🕌','Pakistan Studies':'🇵🇰','Tarjuma-tul-Quran':'📗'};
+const books = RAW.trim().split('\n').map((l,i)=>{
+  const [cls,subject,grp,medium,edition0,src]=l.split('|');const ym=edition0.match(/@(\d{4})$/),edition=edition0.replace(/@\d{4}$/,'');
+  const year=ym?+ym[1]:/^PNB/.test(edition)?-1:(edition.match(/\d{4}/)||[0])[0]*1;
+  const url=src.startsWith('http');
+  return {i,cls:+cls,subject,grp,medium,edition,year,src,url};
+});
+// latest = highest edition year within the same class + subject + medium
+const best={};
+books.forEach(b=>{const k=[b.cls,b.subject,b.medium].join();best[k]=Math.max(best[k]??-9,b.year)});
+books.forEach(b=>b.latest=b.year===best[[b.cls,b.subject,b.medium].join()]);
+
+const links=b=>b.url?{
+  embed:'https://docs.google.com/gview?embedded=1&url='+encodeURIComponent(b.src),
+  open:b.src,dl:b.src}:{
+  embed:`https://drive.google.com/file/d/${b.src}/preview`,
+  open:`https://drive.google.com/file/d/${b.src}/view`,
+  dl:`https://drive.google.com/uc?export=download&id=${b.src}`};
+const title=b=>`${b.subject} — Class ${b.cls}`;
+
+const S={cls:9,grp:'S',med:'all'};
+const $=id=>document.getElementById(id);
+const chips=(el,items,key)=>{el.innerHTML=items.map(([v,t])=>`<button class="chip${S[key]==v?' on':''}" data-v="${v}">${t}</button>`).join('')};
+
+function drawControls(){
+  chips($('classes'),[6,7,8,9,10].map(c=>[c,'Class '+c]),'cls');
+  chips($('groups'),[['S','Science'],['C','Compulsory'],['all','All']],'grp');
+  const meds=[...new Set(books.filter(b=>b.cls==S.cls).map(b=>b.medium))].filter(m=>m!=='-');
+  $('mediumRow').style.display=meds.length?'flex':'none';
+  if(S.med!=='all'&&!meds.includes(S.med))S.med='all';
+  chips($('mediums'),[['all','All'],...meds.map(m=>[m,m==='EM'?'English Medium':'Urdu Medium'])],'med');
+}
+function visible(){
+  const q=$('q').value.trim().toLowerCase(),latest=$('latest').checked;
+  return books.filter(b=>b.cls==S.cls&&(S.grp==='all'||b.grp===S.grp)&&(S.med==='all'||b.medium===S.med||b.medium==='-')
+    &&(!latest||b.latest)&&(!q||(b.subject+' '+b.edition+' '+b.medium).toLowerCase().includes(q)));
+}
+let list=[];
+function render(){
+  list=visible();
+  $('count').textContent=`${list.length} book${list.length===1?'':'s'} · Class ${S.cls}`;
+  $('grid').innerHTML=list.length?list.map(b=>`<button class="book" data-i="${b.i}">
+    <span class="ico">${ICONS[b.subject]||'📕'}</span><h3>${b.subject}</h3>
+    <div class="meta">${b.medium!=='-'?`<span class="tag">${b.medium==='EM'?'English Medium':'Urdu Medium'}</span>`:''}
+    ${b.edition!=='-'?`<span class="tag">${b.edition}</span>`:''}
+    <span class="tag ${b.latest?'new':'old'}">${b.latest?'Latest':'Older'}</span></div>
+    <span class="read">Read book →</span></button>`).join('')
+    :'<div class="empty" style="grid-column:1/-1">No books match these filters.</div>';
+}
+function refresh(){drawControls();render()}
+
+['classes','groups','mediums'].forEach(id=>$(id).addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(!c)return;
+  const key={classes:'cls',groups:'grp',mediums:'med'}[id];
+  S[key]=key==='cls'?+c.dataset.v:c.dataset.v;refresh();
+}));
+$('q').addEventListener('input',render);
+$('latest').addEventListener('change',render);
+
+/* ---------- reader ---------- */
+const viewer=$('viewer'),frame=$('frame');let cur=null;
+function openBook(b,pushHash=true){
+  cur=b;const l=links(b);
+  $('vtitle').innerHTML=`${ICONS[b.subject]||'📕'} ${title(b)}<small>${[b.medium!=='-'?b.medium:'',b.edition!=='-'?b.edition:''].filter(Boolean).join(' · ')||'&nbsp;'}</small>`;
+  frame.src=l.embed;$('vopen').href=l.open;$('vopen2').href=l.open;$('vdl').href=l.dl;
+  const idx=list.indexOf(b);
+  $('vprev').disabled=idx<=0;$('vnext').disabled=idx<0||idx>=list.length-1;
+  viewer.classList.add('open');document.body.style.overflow='hidden';
+  if(pushHash)location.hash='book'+b.i;
+}
+function closeBook(){viewer.classList.remove('open');frame.src='about:blank';document.body.style.overflow='';cur=null;
+  history.replaceState(null,'',location.pathname+location.search)}
+const store={get(){try{return localStorage.getItem('ebooks-newtab')==='1'}catch{return false}},set(v){try{localStorage.setItem('ebooks-newtab',v?'1':'0')}catch{}}};
+$('newtab').checked=store.get();
+$('newtab').addEventListener('change',e=>store.set(e.target.checked));
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.book');if(!c)return;
+  const b=books[+c.dataset.i];
+  if($('newtab').checked)window.open(links(b).open,'_blank','noopener');else openBook(b)});
+$('vclose').addEventListener('click',closeBook);
+$('vprev').addEventListener('click',()=>{const i=list.indexOf(cur);if(i>0)openBook(list[i-1])});
+$('vnext').addEventListener('click',()=>{const i=list.indexOf(cur);if(i>=0&&i<list.length-1)openBook(list[i+1])});
+document.addEventListener('keydown',e=>{if(!cur)return;
+  if(e.key==='Escape')closeBook();
+  if(e.key==='ArrowLeft')$('vprev').click();if(e.key==='ArrowRight')$('vnext').click()});
+
+/* deep link: #book12 opens that book */
+function fromHash(){const m=location.hash.match(/^#book(\d+)$/);
+  if(m&&books[+m[1]]){const b=books[+m[1]];S.cls=b.cls;S.grp='all';S.med='all';$('latest').checked=false;refresh();openBook(b,false)}}
+refresh();fromHash();
+</script>
+</body>
+</html>
